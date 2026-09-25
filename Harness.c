@@ -707,10 +707,21 @@ int main( int argc, char * argv[] ) {
 		exit( EXIT_FAILURE );
 	} // switch
 
+	#ifdef BARRIER
+	if ( N < GROUP ) {
+		fprintf( stderr, "Error: T=%zd < G=%d\n", N, GROUP );
+		exit( EXIT_FAILURE );
+	} // if
+	#endif // BARRIER
+
 	RandomState = rdtsc();								// seed PRNG
 
 	#ifdef CFMT
+	#ifdef BARRIER
+	if ( N == GROUP ) {									// title
+	#else
 	if ( N == 1 ) {										// title
+	#endif // BARRIER
 		printf(
 			"%s"
 		#ifdef __cplusplus
@@ -729,7 +740,15 @@ int main( int argc, char * argv[] ) {
 	#define QUOTE "'13"
 	setlocale( LC_NUMERIC, "en_US.UTF-8" );
 
+	#ifdef BARRIER
+	if ( N < GROUP ) {
+		fprintf( stderr, "Error: T=%zd < G=%d\n", N, GROUP );
+		exit( EXIT_FAILURE );
+	} // if
+	if ( N == GROUP ) {									// title
+	#else
 	if ( N == 1 ) {										// title
+	#endif // BARRIER
 		printf(
 			","
 			#if defined( LINEARAFF )
@@ -791,8 +810,14 @@ int main( int argc, char * argv[] ) {
 			#endif // CNT
 			"\n"
 		#else
+	#ifdef CFMT
+	if ( N == GROUP ) {
+		CB( printf( ", CALLBACK" ); )
+		CBCHK( printf( ", CALLBACK CHECK" ); )
+	} // if
+	#endif // CFMT
 		printf(
-			"\n  N   T  Barrier Entries\n"
+			"\n  G   T   t  Barrier Entries\n"
 		#endif // ! BARRIER
 		);
 	} // if
@@ -800,6 +825,9 @@ int main( int argc, char * argv[] ) {
 	#define QUOTE ""
 	#endif // CFMT
 
+	#ifdef BARRIER
+	printf( "%3u ", GROUP );
+	#endif // BARRIER
 	printf( "%3ju %3jd ", N, Time );
 
 	#ifdef FAST
