@@ -1,6 +1,19 @@
 #pragma once
 
+#ifndef CBDELAY
+#define CBDELAY 30
+#endif // CBDELAY
+
 #ifdef CALLBACK
+	static VTYPE mytid;
+	void callbacktest() {
+		mytid = pthread_self();
+		for ( TYPE k = 0; k < CBDELAY; k += 1 ) {
+			if ( UNLIKELY( mytid != (VTYPE)pthread_self() ) ) { fprintf( stderr, "callback interference\n" ); abort(); }
+			Pause();
+		} // for
+	} // callbacktest
+
 	#define CB( text... ) text
 	#ifdef CBCHECK
 		#define CBCHK( text... ) text
@@ -27,7 +40,7 @@
 		void (*callback)( void )	/* closure for callback before triggering barrier */ \
 		CBCHK(; VTYPE barcnt )		/* check all threads in barrier for callback */
 	#define CBINIT() \
-		CB(, .callback = NULL ) CBCHK(, .barcnt = 0 )
+		CB(, .callback = callbacktest ) CBCHK(, .barcnt = 0 )
 #else
 	#define CB( text... )
 	#define CBCHK( text... )
