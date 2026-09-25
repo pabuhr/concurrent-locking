@@ -32,12 +32,6 @@ static void * Worker( void * arg ) {
 } // Worker
 
 void __attribute__((noinline)) worker_ctor() {
-	#ifdef CFMT
-	if ( N == 1 ) {
-		CB( printf( ", CALLBACK" ); )
-		CBCHK( printf( ", CALLBACK CHECK" ); )
-	} // if
-	#endif // CFMT
 } // worker_ctor
 
 void __attribute__((noinline)) worker_dtor() {
