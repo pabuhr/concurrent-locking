@@ -1,4 +1,4 @@
-// Cannot have callback/distinguished-thread without changing from symmetric.
+// Does not support MX callback
 
 #include <pthread.h>
 
