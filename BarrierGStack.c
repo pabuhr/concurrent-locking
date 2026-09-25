@@ -29,49 +29,59 @@ static inline BarrierRet block( Barrier * b ) {
 
 	STYPE prvcnt;
 	Pair ee = { .gate = false, .count = -1 };
-	Pair * prev = Fas( b->head, &ee );
+	Pair * prev = Fas( b->head, &ee );					// Fence
 
 	if ( UNLIKELY( prev == NULL ) ) {
-		if ( b->group == 1 ) { b->head = NULL; return Leader; }
+		if ( b->group == 1 ) {
+			CBEND();									// must appear in safe location
+			if ( ! Cas( b->head, &ee, NULL ) ) {
+				ee.count = 0;
+				await( ee.gate );
+			} // if
+			QUORUM_EXIT( b );							// Fence
+			return Leader;
+		} // if
 		ee.count = 1;
-		Fence();
 		await( ee.gate );
-		QUORUM_CHECK( b );
+		QUORUM_CHECK( b );								// Fence
 		return Follower;
 	} // if
 
 	do { prvcnt = prev->count; } while ( prvcnt < 0 );
-	ee.count = prvcnt < (STYPE)b->group - 1 ? 1 + prvcnt : 0;
 
-	if ( prvcnt == 0 ) {
-		prev->gate = true ;
-		Fence();
-		await( ee.gate );
-		QUORUM_CHECK( b );
-		return Follower;
-	} // if
-
-	if ( LIKELY( prvcnt < (STYPE)b->group - 1 ) ) {
+	if ( UNLIKELY( prvcnt == (STYPE)b->group - 1 ) ) {	// == 0 if G = 1
+		CBEND();										// must appear in safe location
+		if ( Cas( b->head, &ee, NULL ) ) {				// Fence
+			prev->gate = true;
+			QUORUM_EXIT( b );							// Fence
+			return Leader;
+		} // if
+		ee.count = 0;
 		await( ee.gate );
 		prev->gate = true;
-		Fence();
-		QUORUM_CHECK( b );
-		return Follower;
-	} // if
-
-	CBEND();											// must appear in safe location
-	if ( Cas( b->head, &ee, NULL ) ) {
-		prev->gate = true;
-		Fence();
-		QUORUM_EXIT( b );
+		QUORUM_EXIT( b );								// Fence
 		return Leader;
 	} // if
 
+	// G > 1
+
+	if ( prvcnt == 0 ) {
+		ee.count = 1;
+		WO( Fence() ); 
+		prev->gate = true ;
+		Fence();										// make visible
+		await( ee.gate );
+		QUORUM_CHECK( b );
+		return Follower;
+	} // if
+
+	// 0 < prvcnt < G-1
+	ee.count = 1 + prvcnt;
 	await( ee.gate );
 	prev->gate = true;
-	Fence();
-	QUORUM_EXIT( b );
-	return Leader;
+	Fence();											// make visible
+	QUORUM_CHECK( b );
+	return Follower;
 } // block
 
 static inline void done( Barrier * b ) {
@@ -82,9 +92,7 @@ static inline void done( Barrier * b ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
-	enum { G = 4 };
-	fprintf( stderr, " G %d ", G );
-	b = (Barrier){ .group = G, .threads = N, .head = NULL CBINIT() };
+	b = (Barrier){ .group = GROUP, .threads = N, .head = NULL CBINIT() };
 	QUORUM_CTOR( &b );
 } // ctor
 
