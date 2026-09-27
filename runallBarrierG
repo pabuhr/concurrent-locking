@@ -1,0 +1,70 @@
+#!/bin/sh -
+
+#zip Barrier.zip softsolutions/Barrier* softsolutions/Harness.c softsolutions/run1 softsolutions/runallBarrier 
+
+# Experiments for: Barrier
+
+# ARM -mno-outline-atomics => use LL/SC instead of calls to atomic routines: __aarch64_swp_acq_rel, __aarch64_cas8_acq_rel
+# ARM -march=armv8.2-a+lse => generate Arm LSE extension instructions SWAP and CAS
+# https://community.arm.com/developer/tools-software/tools/b/tools-software-ides-blog/posts/making-the-most-of-the-arm-architecture-in-gcc-10
+
+#algorithms="BarrierG BarrierGStack BarrierGPthread"
+algorithms="BarrierG"
+
+time=5
+runs=5
+outdir=`hostname`
+exec=${outdir}.out
+atomicinst=
+delay=0
+
+mkdir -p ${outdir}
+
+if [ ${#} -ne 0 ] ; then
+    algorithms="${@}"
+fi
+
+cflag="-Wall -Wextra -Werror -Wno-implicit-fallthrough -O3 -DNDEBUG -fno-reorder-functions" #
+if [ ${outdir} = "algol" -o ${outdir} = "prolog" ] ; then
+#    atomicinst=-mno-outline-atomics	# use ARM LL/SC instructions for atomics
+    atomicinst=-march=armv8.2-a+lse	# use ARM LSE instructions for atomics
+    cflag=${cflag}" ${atomicinst} -DATOMIC"
+fi
+
+if [ "${outdir}" = "prolog" -o "${outdir}" = "swift" -o "${outdir}" = "plg2" -o "${outdir}" = "java" ] ; then # Ubuntu 24.04
+    CC=gcc-14
+else
+    CC=gcc-11
+fi
+
+# T must be >= G
+#   G = 1, 2, 3, 4, 7, 8, 13, 16
+#   T = G..32..2, 36..128..4
+
+runalgorithm() {
+    for atomic in "" ; do # "ATOMIC"
+	for affinity in "" ; do # "NOPIN"
+	    outfile=${outdir}${affinity}/${1}${atomic}
+	    echo "${outfile}"
+	    if [ "${affinity}" = "" ] ; then affinity=-DPIN ; else affinity=""; fi
+	    for groupsize in 1 2 3 4 7 8 13 16 ; do
+		${CC} ${cflag} -std=gnu11 ${affinity} ${atomic:+-D${atomic}} -D${outdir} -DBARRIER -DCALLBACK -DAlgorithm=${1} -DGROUP="${groupsize}" -DNCS_DELAY="${delay}" -DCFMT Harness.c -lpthread -lm -o ${exec}
+#		./run1 time="${time}" runs="${runs}" exec="${exec}" T=1 N=128 inc=2 > "${outfile}"
+		./run1 time="${time}" runs="${runs}" exec="${exec}" T="${groupsize}" N=64 inc=2 cross=16 runs=3
+		if [ -f core ] ; then
+		    echo core generated for ${1}
+		    break
+		fi
+		echo ""
+	    done
+	done
+    done
+}
+
+rm -rf core
+for algorithm in ${algorithms} ; do
+    rm -f ${exec}					# remove prior executable
+    runalgorithm ${algorithm}
+done
+
+rm -f "${exec}"
