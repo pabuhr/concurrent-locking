@@ -33,6 +33,7 @@ static inline BarrierRet block( Barrier * b ) {
 	CBEND();											// must appear in safe location
 	b->low = counter + 1;
 	QUORUM_EXIT( b );									// Fence
+	//fprintf( stderr, "block2 pthread_self %zd fred %zd mary %zd nIn %zd nExit %zd\n", pthread_self(), fred, mary, (b)->nIn, (b)->nExit );
 	return Leader;
 } // block
 
@@ -44,11 +45,7 @@ static inline void done( Barrier * b ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
-	// TYPE G = N == 1 ? 1 : N / 2;
-	// fprintf( stderr, " G %d ", 4 );
-	enum { G = 4 };
-	fprintf( stderr, " G %d ", G );
-	b = (Barrier){ .group = G, .threads = N, .low = 0, .high = 0 CBINIT() };
+	b = (Barrier){ .group = GROUP, .threads = N, .low = 0, .high = 0 CBINIT() };
 	QUORUM_CTOR( &b );
 } // ctor
 
