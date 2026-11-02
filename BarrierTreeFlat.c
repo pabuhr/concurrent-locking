@@ -1,3 +1,5 @@
+// Flat tree, Dary == T - 1
+
 #include "BarrierCallback.h"
 
 typedef struct CALIGN {
@@ -9,49 +11,36 @@ typedef struct CALIGN {
 } Barrier;
 
 static TYPE PAD1 CALIGN __attribute__(( unused ));		// protect further false sharing
-static Barrier b;
+static Barrier b CALIGN;
 static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sharing
 
 #define BARRIER_DECL
 #define BARRIER_CALL block( &b, p );
 
-#define min( v1, v2 ) (v1 < v2 ? v1 : v2)
-
-#ifndef dary
-#define dary 8 /* good default */
-#endif
-
 static inline bool block( Barrier * b, TYPE p ) {
 	CBSTART();											// must be first
-	TYPE left = dary * p + 1, right = min( N - 1, left + dary - 1 );
-
-	for ( TYPE kk = left; kk <= right; kk += 1 ) {		// wait for children to arrive
-		await( b->barrier[kk].arr );
-	} // for
-	bool ret;
-	if ( p != 0 ) {										// wait for root's children
+	if ( p == 0 ) {
 		WO( Fence(); );
-		b->barrier[p].arr = true;
-		WO( Fence(); );
-		await( ! b->barrier[p].arr );
-		ret = false;
-	} else {											// root
+		for ( TYPE kk = 1; kk < b->group; kk += 1 ) {	// wait for children to arrive
+			await( b->barrier[kk].arr );
+		} // for
 		CBEND();										// must appear in safe location
-		ret = true;
+		WO( Fence(); );
+		for ( TYPE kk = 1; kk < b->group; kk += 1 ) {	// unblock children
+			b->barrier[kk].arr = false;					// release waiting threads
+		} // for
+		return true;
 	} // if
 	WO( Fence(); );
-	for ( TYPE kk = left; kk <= right; kk += 1 ) {		// reset children
-		b->barrier[kk].arr = false;
-	} // for
-	return ret;
+	b->barrier[p].arr = true;
+	WO( Fence(); );
+	await( ! b->barrier[p].arr );						// wait for p0 to see all waiting threads
+	return false;
 } // block
 
 #include "BarrierWorker.c"
 
 void __attribute__((noinline)) ctor() {
-	#ifdef CFMT
-	if ( N == 1 ) printf( " %d-ary tree", dary );
-	#endif // CFMT
 	worker_ctor();
 	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) CBINIT() };
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
@@ -65,5 +54,5 @@ void __attribute__((noinline)) dtor() {
 } // dtor
 
 // Local Variables: //
-// compile-command: "gcc -Wall -Wextra -std=gnu11 -O3 -DNDEBUG -fno-reorder-functions -DPIN -DBARRIER -DAlgorithm=BarrierTreeD -Ddary=8 Harness.c -lpthread -lm -D`hostname` -DCFMT" //
+// compile-command: "gcc -Wall -Wextra -std=gnu11 -O3 -DNDEBUG -fno-reorder-functions -DPIN -DBARRIER -DAlgorithm=BarrierTreeFlat Harness.c -lpthread -lm -D`hostname` -DCFMT" //
 // End: //
