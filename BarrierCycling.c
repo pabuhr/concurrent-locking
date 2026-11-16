@@ -4,7 +4,7 @@
 typedef struct CALIGN {
 	TYPE group;
 	struct CALIGN {
-		VTYPE arr;
+		VTYPE epoch;
 	} * barrier;
 } Barrier;
 
@@ -15,15 +15,15 @@ static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sha
 #define BARRIER_DECL
 #define BARRIER_CALL block( &b, p );
 
-enum { R = 3 };											// R > 2, 3 does well
+enum { R = 16 };											// R > 2, 3 does well
 
 static inline void block( Barrier * b, TYPE p ) {
-	typeof(b->barrier[0].arr) old = b->barrier[p].arr;
-	b->barrier[p].arr = cycleUp( old, R );
-	Fence();
+	typeof(b->barrier[0].epoch) curr = b->barrier[p].epoch;
+	b->barrier[p].epoch = cycleUp( curr, R );
+//	Fence();
 //	for ( ssize_t kk = b->group - 1; kk >= 0; kk -= 1 ) { // Hesselink/Lamport/Parsons
 	for ( size_t kk = cycleUp( p, b->group ); kk != p; kk = cycleUp( kk, b->group ) ) {
-		await( b->barrier[kk].arr != old );
+		await( b->barrier[kk].epoch != curr );
 	} // for
 } // block
 
@@ -36,7 +36,7 @@ void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) };
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
-		b.barrier[i].arr = 0;
+		b.barrier[i].epoch = 0;
 	} // for
 } // ctor
 
