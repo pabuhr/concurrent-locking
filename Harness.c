@@ -207,6 +207,7 @@ typedef volatile uint32_t VWHOLESIZE;
 #endif // __cplusplus
 
 #define await( E ) while ( ! (E) ) Pause()
+//#define await( E ) while ( ! (E) ) sched_yield()
 
 //------------------------------------------------------------------------------
 
@@ -707,7 +708,7 @@ int main( int argc, char * argv[] ) {
 		exit( EXIT_FAILURE );
 	} // switch
 
-	#ifdef BARRIER
+	#ifdef GROUP
 	if ( N < GROUP ) {
 		fprintf( stderr, "Error: T=%zd < G=%d\n", N, GROUP );
 		exit( EXIT_FAILURE );
@@ -717,7 +718,7 @@ int main( int argc, char * argv[] ) {
 	RandomState = rdtsc();								// seed PRNG
 
 	#ifdef CFMT
-	#ifdef BARRIER
+	#ifdef GROUP
 	if ( N == GROUP ) {									// title
 	#else
 	if ( N == 1 ) {										// title
@@ -740,7 +741,7 @@ int main( int argc, char * argv[] ) {
 	#define QUOTE "'13"
 	setlocale( LC_NUMERIC, "en_US.UTF-8" );
 
-	#ifdef BARRIER
+	#ifdef GROUP
 	if ( N < GROUP ) {
 		fprintf( stderr, "Error: T=%zd < G=%d\n", N, GROUP );
 		exit( EXIT_FAILURE );
@@ -810,12 +811,12 @@ int main( int argc, char * argv[] ) {
 			#endif // CNT
 			"\n"
 		#else
-	#ifdef CFMT
-	if ( N == GROUP ) {
-		CB( printf( ", CALLBACK" ); )
-		CBCHK( printf( ", CALLBACK CHECK" ); )
-	} // if
-	#endif // CFMT
+		#ifdef CALLBACK
+		if ( N == GROUP ) {
+			CB( printf( ", CALLBACK" ); )
+			CBCHK( printf( ", CALLBACK CHECK" ); )
+		} // if
+		#endif // CFMT
 		printf(
 			"\n  G   T   t  Barrier Entries\n"
 		#endif // ! BARRIER
@@ -825,7 +826,7 @@ int main( int argc, char * argv[] ) {
 	#define QUOTE ""
 	#endif // CFMT
 
-	#ifdef BARRIER
+	#ifdef GROUP
 	printf( "%3u ", GROUP );
 	#endif // BARRIER
 	printf( "%3ju %3jd ", N, Time );
