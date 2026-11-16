@@ -1,13 +1,8 @@
 #include "BarrierCallback.h"
 
-typedef struct CALIGN {
-	VTYPE release;
-    VTYPE ord;											// position in stack
-} Pair; 
-
 typedef struct {
 	TYPE group;
-	Pair * head; 
+	VTYPE * head; 
 	CBDECL();
 } Barrier;
 
@@ -21,26 +16,24 @@ static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sha
 static inline bool block( Barrier * b ) {
 	CBSTART();											// must be first
 	
-	Pair mm = { .release = false, .ord = 0 };
-	Pair * prev = Fas( b->head, &mm ); 					// atomic instruction
+	VTYPE ord CALIGN = 0;								// must be initialized as race
+	VTYPE * prev CALIGN = Fas( b->head, &ord );			// atomic instruction
 
-	if ( LIKELY( prev ) ) {
-		TYPE temp;
-		await( temp = prev->ord );
-		mm.ord = 1 + temp;
+	if ( LIKELY( prev != NULL ) ) {						// followers
+		await( *prev != 0 );							// wait for list position
+		ord = 1 + *prev;								// count arrivals
 	} else {
-		mm.ord = 1;
+		ord = 1;										// leader
 	} // if
 
-	if ( LIKELY( mm.ord < b->group ) ) {
-		await( mm.release );
-		if ( LIKELY( prev ) ) prev->release = true;
-		return false;
+	if ( LIKELY( ord < b->group ) ) {					// followers
+		await( ord == 0 );								// wait for quorum
+	} else {
+		b->head = NULL;									// leader
 	} // if
 	CBEND();											// must appear in safe location
-	b->head = NULL;
-	if ( LIKELY( prev ) ) prev->release = true;
-	return true;
+	if ( LIKELY( prev != NULL ) ) *prev = 0;			// skip list end
+	return ord != 0;
 } // block
 
 #include "BarrierWorker.c"
