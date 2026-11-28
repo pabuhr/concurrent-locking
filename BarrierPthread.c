@@ -19,6 +19,7 @@ static inline void block( Barrier * b ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
+	lockSize = sizeof( Barrier );
 	if ( pthread_barrier_init( &barrier, NULL, N ) != 0 ) abort();
 } // ctor
 

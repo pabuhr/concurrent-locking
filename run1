@@ -47,7 +47,9 @@ rm -rf avgoutput core
 
 singleton=0
 while [ ${T} -le ${N} ] ; do
-#    perf stat -B -e L1-dcache-load-misses -e L1-dcache-prefetch-misses -e branch-load-misses ./a.out ${T} ${time} ${degree}	# Zhang d-ary
+#    perf stat -B -e L1-dcache-load-misses -e branch-load-misses ./${exec} ${T} ${time} ${runs} ${degree}
+#     perf stat -B -e l2_rqsts.all_rfo -e l2_rqsts.code_rd_hit -e l2_rqsts.code_rd_miss ./${exec} ${T} ${time} ${runs} ${degree}
+#     perf c2c ./${exec} ${T} ${time} ${runs} ${degree}
 #    /usr/bin/time -f "%Uu %Ss %Er %Mkb cxtsw %c(iv) %w(v)" ./${exec} ${T} ${time} ${runs} ${degree} | tee -a avgoutput # Zhang d-ary
     ./${exec} ${T} ${time} ${runs} ${degree} | tee -a avgoutput	# Zhang d-ary
     if [ -f core ] ; then

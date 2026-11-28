@@ -67,12 +67,17 @@ void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	TYPE LogNPROCS = Clog2( N );
 
+	lockSize = sizeof( Barrier );
 	b = (Barrier){ .group = N, .LogNPROCS = LogNPROCS, .BarrierCount = 0, .Announcement = { false, false } CBINIT() };
-	b.Answers = Allocator( N * sizeof(typeof(b.Answers[0])) ); // rows
 	b.Opponent = Allocator( N * sizeof(typeof(b.Opponent[0])) ); // rows
+	lockSize += malloc_usable_size( b.Opponent );
+	b.Answers = Allocator( N * sizeof(typeof(b.Answers[0])) ); // rows
+	lockSize += malloc_usable_size( b.Answers );
 	for ( TYPE i = 0; i < N; i += 1 ) {
-		b.Answers[i] = Allocator( LogNPROCS * sizeof(typeof(b.Answers[0][0])) ); // cols
 		b.Opponent[i] = Allocator( LogNPROCS * sizeof(typeof(b.Opponent[0][0])) ); // cols
+		lockSize += malloc_usable_size( b.Opponent[i] );
+		b.Answers[i] = Allocator( LogNPROCS * sizeof(typeof(b.Answers[0][0])) ); // cols
+		lockSize += malloc_usable_size( b.Answers[i] );
 	} // for
 
 	TYPE power = 1;

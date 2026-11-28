@@ -34,13 +34,17 @@ static inline void block( Barrier * b, TYPE p ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	TYPE LogNPROCS = Clog2( N );
-
+	lockSize = sizeof( Barrier );
 	b.LogNPROCS = LogNPROCS;
 	b.intended = Allocator( N * sizeof(b.intended[0]) );
+	lockSize += malloc_uasable_size( b.intended );
 	b.Answers = Allocator( N * sizeof(b.Answers[0]) );
+	lockSize += malloc_uasable_size( b.Answers );
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.intended[r] = Allocator( LogNPROCS * sizeof(b.intended[0][0]) );
+		lockSize += malloc_uasable_size( b.intended[r] );
 		b.Answers[r] = Allocator( LogNPROCS * sizeof(b.Answers[0][0]) );
+		lockSize += malloc_uasable_size( b.Answers[r] );
 	} // for
 
 	TYPE power = 1;

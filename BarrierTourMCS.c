@@ -90,10 +90,12 @@ void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	TYPE cols = Log2( N ) + 2;							// zero to Log2 inclusive
 	b = (Barrier){ .group = N, .rounds = Allocator( sizeof(typeof(b.rounds[0])) * N ) CBINIT() };
+	lockSize = sizeof( Barrier ) + malloc_usable_size( b.rounds );
 
 	// must initialize cols first so that opponent can be set properly
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.rounds[r] = Allocator( sizeof(typeof(b.rounds[0][0])) * cols ); // cols
+		lockSize += malloc_usable_size( b.rounds[r] );
 	} // for
 
 	TYPE pow2 = 1, pow2m1 = 0;	

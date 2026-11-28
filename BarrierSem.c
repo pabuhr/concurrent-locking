@@ -57,6 +57,8 @@ const TYPE fanin = 2;
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = N, .count = 0 CBINIT() };
+	lockSize = sizeof( Barrier )
+
 	if ( sem_init( &b.mutex, 0, 1 ) != 0 ) abort();
 	if ( sem_init( &b.turnstile, 0, 0 ) != 0 ) abort();
 	if ( sem_init( &b.turnstile2, 0, 0 ) != 0 ) abort();

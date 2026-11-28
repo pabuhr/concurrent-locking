@@ -56,6 +56,8 @@ void __attribute__((noinline)) ctor() {
 	#endif // CFMT
 	worker_ctor();
 	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) CBINIT() };
+	lockSize = sizeof( Barrier ) + malloc_usable_size( b.barrier );
+
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
 		b.barrier[i].arr = false;
 	} // for

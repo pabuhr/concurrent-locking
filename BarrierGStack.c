@@ -93,6 +93,7 @@ static inline void done( Barrier * b ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = GROUP, .threads = N, .head = NULL CBINIT() };
+	lockSize = sizeof( Barrier ) + b.group * sizeof( Pair );
 	QUORUM_CTOR( &b );
 } // ctor
 
@@ -102,5 +103,5 @@ void __attribute__((noinline)) dtor() {
 } // dtor
 
 // Local Variables: //
-// compile-command: "gcc -Wall -Wextra -std=gnu11 -O3 -DNDEBUG -fno-reorder-functions -DPIN -DBARRIER -DAlgorithm=BarrierGStack Harness.c -lpthread -lm -D`hostname` -DCFMT" //
+// compile-command: "gcc -Wall -Wextra -std=gnu11 -O3 -DNDEBUG -fno-reorder-functions -DPIN -DBARRIER -DGROUP=4 -DAlgorithm=BarrierGStack Harness.c -lpthread -lm -D`hostname` -DCFMT" //
 // End: //

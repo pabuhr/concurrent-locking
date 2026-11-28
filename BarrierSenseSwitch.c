@@ -42,11 +42,14 @@ static inline void block( Barrier * b, TYPE p, TYPE * episode ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	TYPE LogNPROCS = Clog2( N );
+	lockSize = sizeof( Barrier );
 
 	b.LogNPROCS = LogNPROCS;
 	b.intended = Allocator( N * sizeof(b.intended[0]) );
+	lockSize += malloc_usable_size( b.intended );
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.intended[r] = Allocator( LogNPROCS * sizeof(b.intended[0][0]) );
+		lockSize += malloc_usable_size( b.intended[r] );
 	} // for
 
 	TYPE power = 1;
@@ -58,10 +61,14 @@ void __attribute__((noinline)) ctor() {
 	} // for
 
 	b.AnswersOdd =  Allocator( N * sizeof(b.AnswersOdd[0]) );
+	lockSize += malloc_usable_size( b.AnswersOdd );
 	b.AnswersEven = Allocator( N * sizeof(b.AnswersEven[0]) );
+	lockSize += malloc_usable_size( b.AnswersEven );
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.AnswersOdd[r]  = Allocator( LogNPROCS * sizeof(b.AnswersOdd[0][0]) );
+		lockSize += malloc_usable_size( AnswersOdd[r] );
 		b.AnswersEven[r] = Allocator( LogNPROCS * sizeof(b.AnswersEven[0][0]) );
+		lockSize += malloc_usable_size( AnswersEven[r] );
 		for ( typeof(LogNPROCS) c = 0; c < LogNPROCS; c += 1 ) {
 			b.AnswersOdd[r][c] = 1;
 			b.AnswersEven[r][c] = 1;

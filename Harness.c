@@ -47,7 +47,7 @@
 #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"	// Mute g++
 #endif // __GNUC__ >= 7
 
-#define CACHE_ALIGN 128									// Intel recommendation
+#define CACHE_ALIGN 64									// Intel recommendation
 #define CALIGN __attribute__(( aligned(CACHE_ALIGN) ))
 
 #define LIKELY(x)   __builtin_expect(!!(x), 1)
@@ -290,6 +290,8 @@ static _Atomic(TYPE) stop CALIGN = false;
 static _Atomic(TYPE) Arrived CALIGN = 0;
 static uintptr_t N CALIGN, Threads CALIGN, Time CALIGN;
 static intptr_t Degree CALIGN = -1;
+static size_t lockSize = 0;
+
 
 //------------------------------------------------------------------------------
 
@@ -792,7 +794,8 @@ int main( int argc, char * argv[] ) {
 			#ifndef BARRIER
 			" %d CS spins,"
 			#endif // ! BARRIER
-			" %d runs median",
+			" %d runs median,"
+			" %d-byte cache alignment",
 			#ifdef FCFS
 			xstr(FCFS),
 			#endif // FCFS
@@ -800,7 +803,8 @@ int main( int argc, char * argv[] ) {
 			#ifndef BARRIER
 			CSTimes,
 			#endif // ! BARRIER
-			RUNS
+			RUNS,
+			CACHE_ALIGN
 		);
 		if ( Degree != -1 ) printf( " %jd-ary", Degree ); // Zhang only
 		#ifndef BARRIER
@@ -812,7 +816,7 @@ int main( int argc, char * argv[] ) {
 			"\n"
 		#else
 		#ifdef CALLBACK
-		if ( N == GROUP ) {
+		if ( N == BARRIER ) {
 			CB( printf( ", CALLBACK" ); )
 			CBCHK( printf( ", CALLBACK CHECK" ); )
 		} // if
@@ -1004,6 +1008,7 @@ int main( int argc, char * argv[] ) {
 	#endif // STATS
 
 	printf( "%" QUOTE "ju", med );						// median round
+	if ( lockSize != 0 ) printf( " %zd", lockSize );
 	#ifndef BARRIER
 	statistics( Threads, entries[posn], &avg, &std, &rstd ); // median thread
 	printf( " %" QUOTE ".1f %" QUOTE ".1f %5.1f%%", avg, std, rstd );

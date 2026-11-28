@@ -1,6 +1,11 @@
 #include "BarrierCallback.h"
 
 typedef struct {
+	VTYPE ord CALIGN;									// must be initialized as race
+	VTYPE * prev CALIGN;								// atomic instruction
+} Node;
+
+typedef struct {
 	TYPE group;
 	VTYPE * head; 
 	CBDECL();
@@ -15,25 +20,26 @@ static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sha
 
 static inline bool block( Barrier * b ) {
 	CBSTART();											// must be first
-	
-	VTYPE ord CALIGN = 0;								// must be initialized as race
-	VTYPE * prev CALIGN = Fas( b->head, &ord );			// atomic instruction
 
-	if ( LIKELY( prev != NULL ) ) {						// followers
-		await( *prev != 0 );							// wait for list position
-		ord = 1 + *prev;								// count arrivals
+	Node n CALIGN;
+	n.ord = 0;											// must be initialized as race
+	n.prev = Fas( b->head, &n.ord );					// atomic instruction
+
+	if ( LIKELY( n.prev != NULL ) ) {					// followers
+		await( *n.prev != 0 );							// wait for list position
+		n.ord = 1 + *n.prev;							// count arrivals
 	} else {
-		ord = 1;										// leader
+		n.ord = 1;										// leader
 	} // if
 
-	if ( LIKELY( ord < b->group ) ) {					// followers
-		await( ord == 0 );								// wait for quorum
+	if ( LIKELY( n.ord < b->group ) ) {					// followers
+		await( n.ord == 0 );							// wait for quorum
 	} else {
 		b->head = NULL;									// leader
 	} // if
 	CBEND();											// must appear in safe location
-	if ( LIKELY( prev != NULL ) ) *prev = 0;			// skip list end
-	return ord != 0;
+	if ( LIKELY( n.prev != NULL ) ) *n.prev = 0;		// skip list end
+	return n.ord != 0;
 } // block
 
 #include "BarrierWorker.c"
@@ -41,6 +47,7 @@ static inline bool block( Barrier * b ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = N, .head = NULL CBINIT() };
+	lockSize = sizeof( Barrier ) + b.group * sizeof( Node );
 } // ctor
 
 void __attribute__((noinline)) dtor() {

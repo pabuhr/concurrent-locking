@@ -15,13 +15,14 @@ static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sha
 #define BARRIER_DECL
 #define BARRIER_CALL block( &b, p );
 
-enum { R = 16 };											// R > 2, 3 does well
+enum { R = 3 };											// R > 2, 3 does well
 
 static inline void block( Barrier * b, TYPE p ) {
 	typeof(b->barrier[0].epoch) curr = b->barrier[p].epoch;
+	WO( Fence() );
 	b->barrier[p].epoch = cycleUp( curr, R );
-//	Fence();
-//	for ( ssize_t kk = b->group - 1; kk >= 0; kk -= 1 ) { // Hesselink/Lamport/Parsons
+	WO( Fence() );
+	// for ( ssize_t kk = b->group - 1; kk >= 0; kk -= 1 ) { // Hesselink/Lamport/Parsons
 	for ( size_t kk = cycleUp( p, b->group ); kk != p; kk = cycleUp( kk, b->group ) ) {
 		await( b->barrier[kk].epoch != curr );
 	} // for
@@ -31,13 +32,14 @@ static inline void block( Barrier * b, TYPE p ) {
 
 void __attribute__((noinline)) ctor() {
 	#ifdef CFMT
-	if ( N == 1 ) printf( " R = %d,", R );
+	if ( N == 1 ) printf( " R = %d", R );
 	#endif // CFMT
 	worker_ctor();
 	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) };
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
 		b.barrier[i].epoch = 0;
 	} // for
+	lockSize = sizeof( Barrier ) + malloc_usable_size( b.barrier );
 } // ctor
 
 void __attribute__((noinline)) dtor() {

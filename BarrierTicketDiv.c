@@ -27,6 +27,7 @@ static inline void block( Barrier * b ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = N, .count = 0 };
+	lockSize = sizeof( Barrier );
 } // ctor
 
 void __attribute__((noinline)) dtor() {

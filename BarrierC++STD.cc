@@ -1,5 +1,4 @@
-// Can have callback because supported of std::barrier but no distinguished-thread; cannot perform barrier check as
-// barrier type is opaque.
+// Can have callback because supported of std::barrier but no distinguished-thread.
 
 #include "BarrierCallback.h"
 
@@ -17,6 +16,7 @@ static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sha
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
+	lockSize = sizeof( std::barrier<> );
 } // ctor
 
 void __attribute__((noinline)) dtor() {

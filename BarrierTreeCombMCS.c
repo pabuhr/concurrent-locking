@@ -56,6 +56,8 @@ void __attribute__((noinline)) ctor() {
 
 	worker_ctor();
 	b = (Barrier){ CB( .group = N, ) .bn = Allocator( sizeof(typeof(b.bn[0])) * N ) CBINIT() };
+	lockSize = sizeof( Barrier ) + malloc_usable_size( b.bn );
+
 	b.bn[0] = (Barrier_node){ 1, 0, false, NULL };		// special case for root (no parent)
 	for ( typeof(N) i = 1; i < N; i += 1 ) {
 		// add child based on fanin structure (num children per node) of the tree

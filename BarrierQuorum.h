@@ -25,7 +25,7 @@
 	TYPE ticket = Fai( (barrier)->nExit, 1 ); \
 	if ( UNLIKELY( ticket == 0 ) ) {					/* quorum leader */ \
 		await( (barrier)->threads - (barrier)->nExit < (barrier)->group ); \
-		await( (barrier)->nIn == (barrier)->threads - (barrier)->nExit ); \
+		typeof((barrier)->nExit) temp; await( (temp = (barrier)->nExit, temp + (barrier)->nIn == (barrier)->threads && temp >= (barrier)->nExit) ); \
 		(barrier)->nRescue = ((barrier)->nIn > 0) ? (barrier)->group - (barrier)->nIn : 0; \
 		Fence();										/* make write visible */ \
 	} /* if */ \
@@ -35,3 +35,8 @@
 	if ( UNLIKELY( ticket == (barrier)->threads - 1 ) ) { \
 		QUORUM_CTOR( barrier );							/* reset global variable */ \
 	} /* if */
+
+
+//		typeof((barrier)->nExit) temp; do { temp = (barrier)->nExit; Pause(); } while ( temp + (barrier)->nIn != (barrier)->threads || temp < (barrier)->nExit );
+
+//		await( (barrier)->nIn == (barrier)->threads - (barrier)->nExit ); 

@@ -39,6 +39,7 @@ static inline bool block( Barrier * b ) {
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	b = (Barrier){ .group = N, .Syncvar = 0 };
+	lckSize = sizeof( Barrier );
 } // ctor
 
 void __attribute__((noinline)) dtor() {
