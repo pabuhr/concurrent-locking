@@ -43,8 +43,8 @@ static inline bool block( Barrier * b, TYPE p ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
-	b = (Barrier){ .group = N, .token = Allocator( sizeof(typeof(b.token[0])) * N ) };
-	lockSize = sizeof( Barrier ) + malloc_usable_size( b.token );
+	b = (Barrier){ .group = N, .token = Allocator( N * sizeof(typeof(b.token[0])) ) };
+	lockSize = sizeof( Barrier ) + N * sizeof(typeof(b.token[0]));
 
 	b.go = false;
 	for ( typeof(N) i = 0; i < N; i += 1 ) {

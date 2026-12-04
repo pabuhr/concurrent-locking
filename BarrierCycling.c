@@ -35,11 +35,11 @@ void __attribute__((noinline)) ctor() {
 	if ( N == 1 ) printf( " R = %d", R );
 	#endif // CFMT
 	worker_ctor();
-	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) };
+	b = (Barrier){ .group = N, .barrier = Allocator( N * sizeof(typeof(b.barrier[0])) ) };
+	lockSize = sizeof( Barrier ) + N * sizeof(typeof(b.barrier[0]));
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
 		b.barrier[i].epoch = 0;
 	} // for
-	lockSize = sizeof( Barrier ) + malloc_usable_size( b.barrier );
 } // ctor
 
 void __attribute__((noinline)) dtor() {

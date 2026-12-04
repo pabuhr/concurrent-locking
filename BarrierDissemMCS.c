@@ -44,24 +44,24 @@ void __attribute__((noinline)) ctor() {
 	worker_ctor();
 	lockSize = sizeof( Barrier );
 	b = (Barrier){ .exponent = Clog2( N ), .allnodes = Allocator( N * sizeof(b.allnodes[0]) ) };
-	lockSize += malloc_usable_size( b.allnodes );
+	lockSize += N * sizeof(b.allnodes[0]);
 	// for each node
 	for ( TYPE i = 0; i < N; i += 1 ) {
 		// alloc my flag array
 		b.allnodes[i].my_flags = Allocator( 2 * sizeof(b.allnodes[0].my_flags[0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].my_flags );
+		lockSize += 2 * sizeof(b.allnodes[0].my_flags[0]);
 		b.allnodes[i].my_flags[0] = Allocator( b.exponent * sizeof(b.allnodes[0].my_flags[0][0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].my_flags[0] );
+		lockSize += b.exponent * sizeof(b.allnodes[0].my_flags[0][0]);
 		b.allnodes[i].my_flags[1] = Allocator( b.exponent * sizeof(b.allnodes[0].my_flags[1][0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].my_flags[1] );
+		lockSize += b.exponent * sizeof(b.allnodes[0].my_flags[1][0]);
 		
 		// alloc partner flag arrays
 		b.allnodes[i].partner_flags = Allocator( 2 * sizeof(b.allnodes[0].partner_flags[0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].partner_flags );
+		lockSize += 2 * sizeof(b.allnodes[0].partner_flags[0]);
 		b.allnodes[i].partner_flags[0] = Allocator( b.exponent * sizeof(b.allnodes[0].partner_flags[0][0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].partner_flags[0] );
+		lockSize += b.exponent * sizeof(b.allnodes[0].partner_flags[0][0]);
 		b.allnodes[i].partner_flags[1] = Allocator( b.exponent * sizeof(b.allnodes[0].partner_flags[1][0]) );
-		lockSize += malloc_usable_size( b.allnodes[i].partner_flags[1] );
+		lockSize += b.exponent * sizeof(b.allnodes[0].partner_flags[1][0]);
 	} // for
 
 	// init flag arrays

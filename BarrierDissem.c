@@ -37,14 +37,14 @@ void __attribute__((noinline)) ctor() {
 	lockSize = sizeof( Barrier );
 	b.LogNPROCS = LogNPROCS;
 	b.intended = Allocator( N * sizeof(b.intended[0]) );
-	lockSize += malloc_uasable_size( b.intended );
+	lockSize += N * sizeof(b.intended[0]);
 	b.Answers = Allocator( N * sizeof(b.Answers[0]) );
-	lockSize += malloc_uasable_size( b.Answers );
+	lockSize += N * sizeof(b.Answers[0]);
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.intended[r] = Allocator( LogNPROCS * sizeof(b.intended[0][0]) );
-		lockSize += malloc_uasable_size( b.intended[r] );
+		lockSize += LogNPROCS * sizeof(b.intended[0][0]);
 		b.Answers[r] = Allocator( LogNPROCS * sizeof(b.Answers[0][0]) );
-		lockSize += malloc_uasable_size( b.Answers[r] );
+		lockSize += LogNPROCS * sizeof(b.Answers[0][0]);
 	} // for
 
 	TYPE power = 1;

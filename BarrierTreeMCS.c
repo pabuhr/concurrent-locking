@@ -67,8 +67,8 @@ static inline bool block( Barrier * b, TYPE p, TYPE * sense ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
-	b = (Barrier){ CB( .group = N, ) .tree = Allocator( sizeof(Tree_node) * N ) CBINIT() };
-	lockSize = sizeof( Barrier ) + malloc_usable_size( b.tree );
+	b = (Barrier){ CB( .group = N, ) .tree = Allocator( N * sizeof(Tree_node) ) CBINIT() };
+	lockSize = sizeof( Barrier ) + N * sizeof(Tree_node);
 
 	for ( TYPE i = 0; i < N; i++ ) {
 		b.tree[i].parent_sense = false;

@@ -35,7 +35,7 @@ static inline bool block( Barrier * b, TYPE p ) {
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
-	b = (Barrier){ .group = N, .barrier = Allocator( sizeof(typeof(b.barrier[0])) * N ) CBINIT() };
+	b = (Barrier){ .group = N, .barrier = Allocator( N * sizeof(typeof(b.barrier[0])) ) CBINIT() };
 	for ( typeof(N) i = 0; i < N; i += 1 ) {
 		b.barrier[i].arr = false;
 	} // for

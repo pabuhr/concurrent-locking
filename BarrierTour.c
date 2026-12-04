@@ -70,14 +70,14 @@ void __attribute__((noinline)) ctor() {
 	lockSize = sizeof( Barrier );
 	b = (Barrier){ .group = N, .LogNPROCS = LogNPROCS, .BarrierCount = 0, .Announcement = { false, false } CBINIT() };
 	b.Opponent = Allocator( N * sizeof(typeof(b.Opponent[0])) ); // rows
-	lockSize += malloc_usable_size( b.Opponent );
+	lockSize += N * sizeof(typeof(b.Opponent[0]));
 	b.Answers = Allocator( N * sizeof(typeof(b.Answers[0])) ); // rows
-	lockSize += malloc_usable_size( b.Answers );
+	lockSize += N * sizeof(typeof(b.Answers[0]));
 	for ( TYPE i = 0; i < N; i += 1 ) {
 		b.Opponent[i] = Allocator( LogNPROCS * sizeof(typeof(b.Opponent[0][0])) ); // cols
-		lockSize += malloc_usable_size( b.Opponent[i] );
+		lockSize += LogNPROCS * sizeof(typeof(b.Opponent[0][0]));
 		b.Answers[i] = Allocator( LogNPROCS * sizeof(typeof(b.Answers[0][0])) ); // cols
-		lockSize += malloc_usable_size( b.Answers[i] );
+		lockSize += LogNPROCS * sizeof(typeof(b.Answers[0][0]));
 	} // for
 
 	TYPE power = 1;

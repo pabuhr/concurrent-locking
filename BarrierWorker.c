@@ -81,7 +81,7 @@ void __attribute__((noinline)) worker_ctor() {
 		CBCHK( printf( ", CALLBACK CHECK" ); )
 	} // if
 	#endif // CFMT
-	ecnt = (TYPEOF(ecnt))Allocator( sizeof(TYPEOF(ecnt[0])) * N );
+	ecnt = (TYPEOF(ecnt))Allocator( N * sizeof(TYPEOF(ecnt[0])) );
 	for ( TYPEOF(N) i = 0; i < N; i += 1 ) ecnt[i] = 0;
 } // worker_ctor
 

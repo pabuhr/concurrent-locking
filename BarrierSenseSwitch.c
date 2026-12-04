@@ -46,10 +46,10 @@ void __attribute__((noinline)) ctor() {
 
 	b.LogNPROCS = LogNPROCS;
 	b.intended = Allocator( N * sizeof(b.intended[0]) );
-	lockSize += malloc_usable_size( b.intended );
+	lockSize += N * sizeof(b.intended[0]);
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.intended[r] = Allocator( LogNPROCS * sizeof(b.intended[0][0]) );
-		lockSize += malloc_usable_size( b.intended[r] );
+		lockSize += LogNPROCS * sizeof(b.intended[0][0]);
 	} // for
 
 	TYPE power = 1;
@@ -61,14 +61,14 @@ void __attribute__((noinline)) ctor() {
 	} // for
 
 	b.AnswersOdd =  Allocator( N * sizeof(b.AnswersOdd[0]) );
-	lockSize += malloc_usable_size( b.AnswersOdd );
+	lockSize += N * sizeof(b.AnswersOdd[0]);
 	b.AnswersEven = Allocator( N * sizeof(b.AnswersEven[0]) );
-	lockSize += malloc_usable_size( b.AnswersEven );
+	lockSize += N * sizeof(b.AnswersEven[0]);
 	for ( typeof(N) r = 0; r < N; r += 1 ) {
 		b.AnswersOdd[r]  = Allocator( LogNPROCS * sizeof(b.AnswersOdd[0][0]) );
-		lockSize += malloc_usable_size( AnswersOdd[r] );
+		lockSize += LogNPROCS * sizeof(b.AnswersOdd[0][0]);
 		b.AnswersEven[r] = Allocator( LogNPROCS * sizeof(b.AnswersEven[0][0]) );
-		lockSize += malloc_usable_size( AnswersEven[r] );
+		lockSize += LogNPROCS * sizeof(b.AnswersEven[0][0]);
 		for ( typeof(LogNPROCS) c = 0; c < LogNPROCS; c += 1 ) {
 			b.AnswersOdd[r][c] = 1;
 			b.AnswersEven[r][c] = 1;

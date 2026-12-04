@@ -7,19 +7,23 @@
 CB( void callback( void ) {} )							// closure for callback before triggering barrier
 
 static TYPE PAD1 CALIGN __attribute__(( unused ));		// protect further false sharing
+static std::barrier b( 0 );								// factious initialization, use post declaration initialization
 static TYPE PAD2 CALIGN __attribute__(( unused ));		// protect further false sharing
 
-#define BARRIER_DECL static std::barrier b( N CB(, callback ) )
+#define BARRIER_DECL
 #define BARRIER_CALL b.arrive_and_wait()
 
 #include "BarrierWorker.c"
 
 void __attribute__((noinline)) ctor() {
 	worker_ctor();
+	b.~barrier();										// destroy prior initialization
+	new( &b ) std::barrier{ (long int)N, CB(, callback ) }; // placement initialization of global
 	lockSize = sizeof( std::barrier<> );
 } // ctor
 
 void __attribute__((noinline)) dtor() {
+	// global declaration makes implicit destructor call
 	worker_dtor();
 } // dtor
 

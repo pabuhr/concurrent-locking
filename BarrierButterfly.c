@@ -209,10 +209,10 @@ void __attribute__((noinline)) ctor() {
 
 	lockSize = sizeof( Barrier );
 	b.locks = Allocator( LNMAXPROC * sizeof(b.locks[0]) );
-	lockSize += malloc_usable_size( b.locks );
+	lockSize += LNMAXPROC * sizeof(b.locks[0]);
 	for ( typeof(N) r = 0; r < LNMAXPROC; r += 1 ) {
 		b.locks[r] = Allocator( MAXPROC * sizeof(b.locks[0][0]) );
-		lockSize += malloc_usable_size( b.locks[r] );
+		lockSize += MAXPROC * sizeof(b.locks[0][0]);
 		for ( typeof(N) c = 0; c < MAXPROC; c += 1 ) {
 			b.locks[r][c].arr = 0;
 		} // for
