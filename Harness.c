@@ -740,7 +740,7 @@ int main( int argc, char * argv[] ) {
 	ctor();												// global algorithm constructor (may print)
 
 	#ifdef CFMT
-	#define QUOTE "'13"
+	#define QUOTE "'16"
 	setlocale( LC_NUMERIC, "en_US.UTF-8" );
 
 	#ifdef GROUP
@@ -751,7 +751,7 @@ int main( int argc, char * argv[] ) {
 	if ( N == GROUP ) {									// title
 	#else
 	if ( N == 1 ) {										// title
-	#endif // BARRIER
+	#endif // GROUP
 		printf(
 			","
 			#if defined( LINEARAFF )
@@ -813,7 +813,6 @@ int main( int argc, char * argv[] ) {
 			#ifdef CNT
 			"   CAVG"
 			#endif // CNT
-			"\n"
 		#else
 		#ifdef CALLBACK
 		if ( N == BARRIER ) {
@@ -822,18 +821,20 @@ int main( int argc, char * argv[] ) {
 		} // if
 		#endif // CFMT
 		printf(
-			"\n  G   T   t  Barrier Entries\n"
+			"\nThreads  Time  Barrier Entries    Time per (ns)"
 		#endif // ! BARRIER
 		);
+		if ( lockSize != 0 ) printf( "  Lock Size" );
+		printf( "\n" );
 	} // if
 	#else
-	#define QUOTE ""
+	#define QUOTE "12"
 	#endif // CFMT
 
 	#ifdef GROUP
 	printf( "%3u ", GROUP );
 	#endif // BARRIER
-	printf( "%3ju %3jd ", N, Time );
+	printf( "%7ju %5jd ", N, Time );
 
 	#ifdef FAST
 	assert( N <= MaxStartPoints );
@@ -1007,8 +1008,8 @@ int main( int argc, char * argv[] ) {
 	fprintf( stderr, "\nmedian posn:%d\n\n", posn );
 	#endif // STATS
 
-	printf( "%" QUOTE "ju", med );						// median round
-	if ( lockSize != 0 ) printf( " %zd", lockSize );
+	printf( "%" QUOTE "ju %" QUOTE ".0f", med, (1.0 / (med / Time)) * 1000000000. ); // median round
+	if ( lockSize != 0 ) printf( "   %8zd", lockSize );
 	#ifndef BARRIER
 	statistics( Threads, entries[posn], &avg, &std, &rstd ); // median thread
 	printf( " %" QUOTE ".1f %" QUOTE ".1f %5.1f%%", avg, std, rstd );
@@ -1038,7 +1039,7 @@ int main( int argc, char * argv[] ) {
 				#ifdef CFMT
 				printf( "%" QUOTE "ju ", convoy[r][tid1][tid2] ); // posn for median
 				#else
-				printf( "%13ju ", convoy[r][tid1][tid2] ); // posn for median
+				printf( "%16ju ", convoy[r][tid1][tid2] ); // posn for median
 				#endif // CFMT
 			} // for
 			printf( "\n" );
